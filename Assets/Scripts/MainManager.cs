@@ -4,24 +4,34 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+
+
 public class MainManager : MonoBehaviour
 {
     public Brick BrickPrefab;
+   
     public int LineCount = 6;
     public Rigidbody Ball;
 
     public Text ScoreText;
+  
     public GameObject GameOverText;
     
     private bool m_Started = false;
     private int m_Points;
-    
+
     private bool m_GameOver = false;
 
+
+    [SerializeField] private Text bestScoreText;
+    
     
     // Start is called before the first frame update
     void Start()
     {
+        
+        bestScoreText.text = $"Best Score:   " + PlayManager.Instance.highScoreName + " : " + PlayManager.Instance.highScore;
+        
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -50,7 +60,7 @@ public class MainManager : MonoBehaviour
                 forceDir.Normalize();
 
                 Ball.transform.SetParent(null);
-                Ball.AddForce(forceDir * 2.0f, ForceMode.VelocityChange);
+                Ball.AddForce(forceDir * 3.0f, ForceMode.VelocityChange);
             }
         }
         else if (m_GameOver)
@@ -62,6 +72,8 @@ public class MainManager : MonoBehaviour
         }
     }
 
+    
+
     void AddPoint(int point)
     {
         m_Points += point;
@@ -70,7 +82,21 @@ public class MainManager : MonoBehaviour
 
     public void GameOver()
     {
+        if(m_Points > PlayManager.Instance.highScore)
+        {
+            PlayManager.Instance.highScore = m_Points;
+            PlayManager.Instance.highScoreName = PlayManager.Instance.playerName;
+            PlayManager.Instance.SaveHighScore();
+        }
         m_GameOver = true;
         GameOverText.SetActive(true);
+        
+
     }
+
+    public void BackToMenu()
+    {
+        SceneManager.LoadScene(0);
+    }
+
 }
